@@ -301,6 +301,9 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
         while (cut < tape.trades.length && tape.trades[cut]!.slot <= now - keep) cut++;
         if (cut > 0) tape.trades.splice(0, cut);
       }
+      for (const [mint, probedAt] of probeLast) {
+        if (now - probedAt >= p.probeCooldown) probeLast.delete(mint);
+      }
 
       const pendingByMint = new Map<Pubkey, number>();
       for (const pending of state.pending.values()) {
