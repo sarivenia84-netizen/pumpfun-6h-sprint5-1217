@@ -4,6 +4,7 @@ import type {
   Batch,
   Bot,
   BotState,
+  Curve,
   Holding,
   OrderInput,
   Pubkey,
@@ -324,14 +325,18 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
       };
 
       const marks = new Map(batch.marks.map((mark) => [mark.mint, mark] as const));
+      const freshestReserves = (curve: Curve) => {
+        const mark = marks.get(curve.mint);
+        return mark !== undefined && mark.slot > curve.reserves_slot ? mark : curve;
+      };
       const valueOf = (mint: Pubkey, position: Holding): number => {
         const curve = state.curves.get(mint);
         if (curve === undefined) return 0;
-        const mark = marks.get(mint);
+        const reserves = freshestReserves(curve);
         const tokens = Number(position.token_amount);
-        const virtualTokens = Number(mark?.virtual_token_reserves ?? curve.virtual_token_reserves);
+        const virtualTokens = Number(reserves.virtual_token_reserves);
         if (tokens <= 0 || virtualTokens + tokens <= 0) return 0;
-        const virtualQuote = Number(mark?.virtual_quote_reserves ?? curve.virtual_quote_reserves);
+        const virtualQuote = Number(reserves.virtual_quote_reserves);
         const gross = (tokens * virtualQuote) / (virtualTokens + tokens) / LAMPORTS;
         return gross * (1 - p.curveFee) - txSol;
       };
@@ -381,8 +386,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
         if (value > position.peakValue) position.peakValue = value;
         position.lastValue = value;
         const tape = tapeOf(mint);
-        const markedReserve = marks.get(mint)?.real_quote_reserves ?? curve.real_quote_reserves;
-        const riding = Number(markedReserve) / LAMPORTS >= p.rideRqSol;
+        const riding = Number(freshestReserves(curve).real_quote_reserves) / LAMPORTS >= p.rideRqSol;
         let exit = position.exiting;
 
         if (riding) {
