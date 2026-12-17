@@ -464,10 +464,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
       const minBuyLamports = BigInt(Math.floor(p.minBuySol * LAMPORTS));
 
       if (buysAllowed) {
-        const buyMints = new Set(traded);
-        // Adds remain eligible between trades while their rolling signal holds; entries stay trade-driven.
-        for (const mint of held.keys()) buyMints.add(mint);
-        for (const mint of buyMints) {
+        for (const mint of traded) {
           if (orders.length >= orderCap) break;
           if (pendingByMint.has(mint) || probes.has(mint)) continue;
           const curve = state.curves.get(mint);
