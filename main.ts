@@ -1,4 +1,4 @@
-import { LAMPORTS_PER_SOL, runBot } from './vendor/makefun-bot.ts';
+import { runBot } from './vendor/makefun-bot.ts';
 import type {
   Batch,
   Bot,
@@ -169,6 +169,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
   let firstTime: number | null = null;
   let lastTime: number | null = null;
   let peakEquity = 0;
+  let drawdownBlocked = false;
   let nextOrderId = 1;
   let probeCursor = 0;
   const keep = Math.max(p.window, p.fadeWindow) + KEEP_EXTRA_SLOTS;
@@ -324,8 +325,13 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
 
       let equity = Number(state.cash) / LAMPORTS;
       for (const [mint, position] of state.positions) equity += valueOf(mint, position);
-      if (equity > peakEquity) peakEquity = equity;
-      const buysAllowed = equity >= peakEquity * (1 - p.drawdown);
+      if (equity > peakEquity) {
+        peakEquity = equity;
+        drawdownBlocked = false;
+      } else if (equity < peakEquity * (1 - p.drawdown)) {
+        drawdownBlocked = true;
+      }
+      const buysAllowed = !drawdownBlocked;
 
       const orders: OrderInput[] = [];
       const orderCap = Math.min(p.orderSoftCap, state.hello.caps.max_orders_per_batch);
