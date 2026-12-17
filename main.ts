@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { runBot } from './vendor/makefun-bot.ts';
 import type {
   Batch,
@@ -269,8 +270,14 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
           const position = held.get(note.mint);
           if (position !== undefined && fill.status === 'filled') {
             position.bankRungs++;
-            // The remainder gets a fresh best mark, so banking itself cannot trigger its tight trail.
-            position.peakValue = 0;
+            const remaining = state.positions.get(note.mint)?.token_amount ?? 0n;
+            const sold = BigInt(fill.token_amount);
+            const beforeBank = remaining + sold;
+            // Preserve the remainder's best mark on a comparable post-bank token basis.
+            position.peakValue =
+              beforeBank > 0n
+                ? position.peakValue * (Number(remaining) / Number(beforeBank))
+                : 0;
           }
         }
       }
@@ -594,4 +601,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
   };
 }
 
-await runBot(createStrategy());
+const entryScript = process.argv[1];
+if (entryScript !== undefined && import.meta.url === pathToFileURL(entryScript).href) {
+  await runBot(createStrategy());
+}
