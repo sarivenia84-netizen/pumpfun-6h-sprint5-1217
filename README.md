@@ -12,9 +12,9 @@ deep top-band curves to payout past the gates, and guardrail probes that guarant
 the 20-coin round-trip bar at tiny stakes. Zero npm dependencies, erasable
 TypeScript for Node, no clock/randomness/network.
 
-![competition](https://make.fun/badge/u-bryanphan-pump-fun-6h-paper-sprint-dec-17-87d6f123.svg)
-![rank](https://make.fun/badge/u-bryanphan-pump-fun-6h-paper-sprint-dec-17-87d6f123/sarivenia84-netizen/pumpfun-6h-sprint5-1217/rank.svg)
-![reward](https://make.fun/badge/u-bryanphan-pump-fun-6h-paper-sprint-dec-17-87d6f123/sarivenia84-netizen/pumpfun-6h-sprint5-1217/reward.svg)
+![competition](https://make.fun/badge/u-bryanphan-pump-fun-6h-paper-sprint-u-bryanphan-pump-fun-6h-paper-sprint-dec-16-46375911.svg)
+![rank](https://make.fun/badge/u-bryanphan-pump-fun-6h-paper-sprint-u-bryanphan-pump-fun-6h-paper-sprint-dec-16-46375911/sarivenia84-netizen/pumpfun-6h-sprint5-1217/rank.svg)
+![reward](https://make.fun/badge/u-bryanphan-pump-fun-6h-paper-sprint-u-bryanphan-pump-fun-6h-paper-sprint-dec-16-46375911/sarivenia84-netizen/pumpfun-6h-sprint5-1217/reward.svg)
 
 ## Grade-local (dev window)
 
